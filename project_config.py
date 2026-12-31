@@ -20,3 +20,9 @@ PROJECTS = {
     45: project("Continuous Compliance Monitoring Framework", "Track recurring business obligations and their review dates.",
                 [field("obligation", "Obligation reference"), field("cadence", "Review cadence", "select", ("Monthly", "Quarterly", "Annual")), DATE, STATUS], "completion"),
 }
+
+# Additional workflow fields
+PROJECTS[45]["fields"].extend([
+    field('evidence', 'Review evidence reference', 'text', (), ''),
+    field('result', 'Review outcome', 'select', ('Pending', 'Met', 'Partially met', 'Not met'), 'Pending'),
+])

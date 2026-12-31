@@ -51,7 +51,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_export(self):
         result = self.request("/export")
-        self.assertEqual(len(app.json.loads(result["body"])), 1)
+        self.assertEqual(len(app.json.loads(result["body"])), 5)
 
     def test_next_review(self):
         self.assertEqual(app.next_review_date("2028-01-31", "Monthly"), "2028-02-29")
@@ -59,6 +59,15 @@ class WorkspaceTests(unittest.TestCase):
         self.store.save(PID, dict(row["data"], status="Complete"), row["id"])
         self.assertEqual(self.request(f'/p/{PID}/advance/{row["id"]}', "POST")["status"], "303 See Other")
         self.assertEqual(self.store.list(PID)[0]["data"]["status"], "Planned")
+
+    def test_search_and_import(self):
+        row = self.store.list(PID)[0]
+        response = self.request("/import", "POST", {"payload": app.json.dumps([row])})
+        self.assertEqual(response["status"], "303 See Other")
+        self.assertEqual(len(self.store.list(PID)), 6)
+        invalid = self.request("/import", "POST", {"payload": "[{}]"})
+        self.assertEqual(invalid["status"], "400 Bad Request")
+        self.assertEqual(len(self.store.list(PID)), 6)
 
 if __name__ == "__main__":
     unittest.main()
